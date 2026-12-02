@@ -168,75 +168,19 @@
           <p class="text-xs text-slate-400 mb-4">Isi detail order, total dihitung otomatis.</p>
 
           <form id="orderForm" class="space-y-4">
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Lapak / Cabang</label>
-                <select id="lapak" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none">
-                  <option>Stan Maospati</option>
-                  <option>Stan 1</option>
-                  <option>Stan 2</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Nama Karyawan</label>
-                <select id="karyawan" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none">
-                  <option>Anonim</option>
-                  <option>Nadhif</option>
-                  <option>Novi</option>
-                  <option>Gempar</option>
-                  <option>Rochim</option>
-                  <option>Ramdhani</option>
-                  <option>Mukti</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Tanggal Transaksi</label>
-                <input id="tanggalTrx" type="date"
-                  class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">No. Invoice</label>
-                <div class="flex gap-2">
-                  <input id="noInvoice" type="text" placeholder="cth: SC-0001"
-                    class="flex-1 min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none" />
-                  <button type="button" onclick="regenInvoiceNumber()" title="Buat nomor otomatis"
-                    class="shrink-0 px-3 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 text-sm">🔄</button>
-                </div>
-              </div>
-            </div>
-
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Estimasi Selesai <span class="text-slate-300 font-normal">(opsional)</span></label>
-              <input id="estimasiSelesai" type="date"
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Nama Customer</label>
+              <input id="namaCustomer" type="text" placeholder="cth: Budi Santoso"
                 class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none" />
-              <p class="text-[11px] text-slate-400 mt-1">Terisi otomatis dari lama pengerjaan layanan (paling lama bila ada beberapa item). Bisa diubah manual.</p>
             </div>
-
             <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Tanggal Mulai Cuci <span class="text-slate-300 font-normal">(opsional)</span></label>
-              <input id="tanggalMulaiCuci" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none" />
-              <p class="text-[11px] text-slate-400 mt-1">Terisi otomatis besok. Pada tanggal ini status pindah sendiri dari Antri ke Cleaning. Bisa diubah manual.</p>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">No. HP Konsumen <span class="text-slate-300 font-normal">(opsional — untuk struk WhatsApp)</span></label>
+              <input id="nohp" type="tel" placeholder="cth: 081234567890"
+                class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none" />
             </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Metode Pembayaran</label>
-              <select id="metode" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none">
-                <option>Cash</option>
-                <option>QRIS</option>
-                <option>Vacant</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Status Pembayaran</label>
-              <select id="statusBayar" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none">
-                <option value="Lunas">Lunas (bayar sekarang)</option>
-                <option value="Belum Bayar">Belum Bayar (bayar saat ambil)</option>
-              </select>
-            </div>
+          </div>
+          <div id="ringkasKasir" class="flex items-center justify-between text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"><span class="font-semibold text-slate-600"></span><button type="button" onclick="bukaOpsiKasir()" class="font-bold text-sky-600 px-2">Ubah</button></div>
 
             <div class="border border-sky-100 rounded-xl p-3.5 bg-sky-50/50 space-y-3">
               <p class="text-xs font-bold text-sky-700 uppercase tracking-wide">🧴 Tambah Item Sepatu</p>
@@ -246,20 +190,15 @@
                   <button type="button" onclick="openLayananManager()" class="text-[10px] font-bold text-sky-700 bg-white border border-sky-200 rounded-lg px-2 py-1 hover:bg-sky-100">⚙️ Kelola Item & Harga</button>
                 </div>
                 <div id="serviceGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3"></div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Jenis Jasa / Treatment</label>
+                <div class="hidden"><label class="block text-xs font-semibold text-slate-500 mb-1">Jenis Jasa / Treatment</label>
                 <select id="jasa" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none bg-white">
                   <!-- diisi via JS -->
-                </select>
+                </select></div>
               </div>
-              <div class="grid grid-cols-2 gap-3">
+              <div class="grid grid-cols-1 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-500 mb-1">Jumlah Sepatu</label>
                   <input id="qty" type="number" min="1" value="1"
-                    class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none bg-white" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-500 mb-1">Fee Karyawan <span class="text-slate-300 font-normal">(opsional)</span></label>
-                  <input id="feeManual" type="number" min="0" placeholder="Otomatis"
                     class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none bg-white" />
                 </div>
               </div>
@@ -284,23 +223,85 @@
               </div>
             </div>
 
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Metode Pembayaran</label>
+              <select id="metode" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none">
+                <option>Cash</option>
+                <option>QRIS</option>
+                <option>Vacant</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Status Pembayaran</label>
+              <select id="statusBayar" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none">
+                <option value="Lunas">Lunas (bayar sekarang)</option>
+                <option value="Belum Bayar">Belum Bayar (bayar saat ambil)</option>
+              </select>
+            </div>
+          </div>
+          <div id="ringkasJadwal" class="text-xs bg-sky-50 text-sky-700 rounded-xl px-3 py-2"></div>
+          <details class="rounded-xl border border-slate-200 px-3 py-2.5"><summary class="text-xs font-bold text-slate-500 cursor-pointer">⚙️ Opsi lainnya (lapak, karyawan, tanggal, invoice, diskon, fee manual)</summary><div class="space-y-3 pt-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Lapak / Cabang</label>
+                <select id="lapak" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none">
+                  <option>Stan Maospati</option>
+                  <option>Stan 1</option>
+                  <option>Stan 2</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Nama Karyawan</label>
+                <select id="karyawan" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none">
+                  <option>Anonim</option>
+                  <option>Nadhif</option>
+                  <option>Novi</option>
+                  <option>Gempar</option>
+                  <option>Rochim</option>
+                  <option>Ramdhani</option>
+                  <option>Mukti</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Tanggal Transaksi</label>
+                <input id="tanggalTrx" type="date"
+                  class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">No. Invoice</label>
+                <div class="flex gap-2">
+                  <input id="noInvoice" type="text" placeholder="cth: SC-0001"
+                    class="flex-1 min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none" />
+                  <button type="button" onclick="regenInvoiceNumber()" title="Buat nomor otomatis"
+                    class="shrink-0 px-3 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 text-sm">🔄</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Estimasi Selesai <span class="text-slate-300 font-normal">(opsional)</span></label>
+              <input id="estimasiSelesai" type="date"
+                class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none" />
+              <p class="text-[11px] text-slate-400 mt-1">Terisi otomatis dari lama pengerjaan layanan (paling lama bila ada beberapa item). Bisa diubah manual.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Tanggal Mulai Cuci <span class="text-slate-300 font-normal">(opsional)</span></label>
+              <input id="tanggalMulaiCuci" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none" />
+              <p class="text-[11px] text-slate-400 mt-1">Terisi otomatis besok. Pada tanggal ini status pindah sendiri dari Antri ke Cleaning. Bisa diubah manual.</p>
+            </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 mb-1">Fee Karyawan <span class="text-slate-300 font-normal">(opsional)</span></label>
+                  <input id="feeManual" type="number" min="0" placeholder="Otomatis"
+                    class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none bg-white" />
+                </div>
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Diskon Nota (Rp) <span class="text-slate-300 font-normal">(opsional — otomatis tercatat sebagai pengeluaran)</span></label>
               <input id="diskon" type="number" min="0" placeholder="0"
                 class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none" />
             </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Nama Customer</label>
-              <input id="namaCustomer" type="text" placeholder="cth: Budi Santoso"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">No. HP Konsumen <span class="text-slate-300 font-normal">(opsional — untuk struk WhatsApp)</span></label>
-              <input id="nohp" type="tel" placeholder="cth: 081234567890"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none" />
-            </div>
+          </div></details>
 
             <button id="saveBtn" type="submit"
               class="w-full bg-gradient-to-r from-sky-500 to-blue-500 hover:from-sky-600 hover:to-blue-600 text-white font-bold py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 transition disabled:opacity-60">
@@ -809,6 +810,22 @@
         const b = new Date(); b.setDate(b.getDate() + 1);
         mc.value = tglLokal(b);
       }
+      updateRingkasJadwal();
+    }
+    function updateRingkasKasir() {
+      const r = el("ringkasKasir"); if (!r) return;
+      const t = (id) => { const x = el(id); return x && x.value ? x.options[x.selectedIndex].text : "belum dipilih"; };
+      r.querySelector("span").textContent = "📍 " + t("lapak") + " · 👤 " + t("karyawan");
+    }
+    function restoreDefaultKasir() {
+      try { ["lapak", "karyawan"].forEach(id => { const v = localStorage.getItem("sc_" + id), x = el(id); if (v && x && [...x.options].some(o => o.value === v)) x.value = v; }); } catch (e) {}
+      updateRingkasKasir();
+    }
+    function bukaOpsiKasir() { const d = document.querySelector("#orderForm details"); if (d) d.open = true; el("lapak").scrollIntoView({ block: "center" }); }
+    function updateRingkasJadwal() {
+      const r = el("ringkasJadwal"); if (!r) return;
+      const f = (v) => v ? new Date(v + "T12:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short" }) : "-";
+      r.textContent = "📅 Mulai cuci: " + f(el("tanggalMulaiCuci").value) + " · Selesai: " + f(el("estimasiSelesai").value) + " (terisi otomatis, ubah di Opsi lainnya)";
     }
     const LAYANAN_STORAGE_KEY = "shoepercling_layanan_v1";
     function muatLayananTersimpan() {
@@ -919,8 +936,11 @@
       muatLayananTersimpan();
       initJasaDropdown();
       el("jasa").addEventListener("change", () => { updateServiceCards(); previewItemSaatIni(); isiEstimasiOtomatis(); });
-      el("estimasiSelesai").addEventListener("input", (e) => { e.target.dataset.manual = "1"; });
-      el("tanggalMulaiCuci").addEventListener("input", (e) => { e.target.dataset.manual = "1"; });
+      ["lapak", "karyawan"].forEach(id => el(id).addEventListener("change", () => { try { localStorage.setItem("sc_" + id, el(id).value); } catch (e) {} updateRingkasKasir(); }));
+      el("orderForm").addEventListener("reset", () => setTimeout(restoreDefaultKasir, 0));
+      el("orderForm").addEventListener("invalid", () => { const d = document.querySelector("#orderForm details"); if (d) d.open = true; }, true);
+      el("estimasiSelesai").addEventListener("input", (e) => { e.target.dataset.manual = "1"; updateRingkasJadwal(); });
+      el("tanggalMulaiCuci").addEventListener("input", (e) => { e.target.dataset.manual = "1"; updateRingkasJadwal(); });
       el("mobileLogo") && (el("mobileLogo").src = LOGO_DATA_URI);
       setDefaultTanggalInvoice();
       previewItemSaatIni();
@@ -1054,7 +1074,7 @@
           </button>`).join("");
         updateServiceCards();
       }
-      try { isiEstimasiOtomatis(); } catch (e) {}
+      try { isiEstimasiOtomatis(); restoreDefaultKasir(); } catch (e) {}
     }
     function pilihLayanan(i) {
       el("jasa").value = String(i);
