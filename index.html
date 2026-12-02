@@ -189,7 +189,7 @@
                   <label class="block text-xs font-semibold text-slate-500">Pilih Layanan</label>
                   <button type="button" onclick="openLayananManager()" class="text-[10px] font-bold text-sky-700 bg-white border border-sky-200 rounded-lg px-2 py-1 hover:bg-sky-100">⚙️ Kelola Item & Harga</button>
                 </div>
-                <div id="serviceGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3"></div>
+                <div id="serviceGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 mb-3"></div>
                 <div class="hidden"><label class="block text-xs font-semibold text-slate-500 mb-1">Jenis Jasa / Treatment</label>
                 <select id="jasa" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none bg-white">
                   <!-- diisi via JS -->
@@ -1067,10 +1067,9 @@
       const grid = el("serviceGrid");
       if (grid) {
         grid.innerHTML = LAYANAN.map((l,i) => `
-          <button type="button" class="service-card text-left bg-white rounded-xl p-3" data-service-index="${i}" onclick="pilihLayanan(${i})">
-            <div class="text-xs font-bold text-slate-700 leading-tight">${l.nama}</div>
-            <div class="text-sm font-extrabold text-sky-600 mt-1">${rupiah(l.tarif)}</div>
-            <div class="text-[10px] text-slate-400 mt-1">Fee ${rupiah(l.fee)}/sepatu</div>
+          <button type="button" class="service-card text-left bg-white rounded-lg px-2 py-1.5" data-service-index="${i}" onclick="pilihLayanan(${i})">
+            <div class="text-[11px] font-bold text-slate-700 leading-tight min-h-[2.2em]">${escapeHtml(l.nama)}</div>
+            <div class="text-xs font-extrabold text-sky-600 mt-0.5">${rupiah(l.tarif)}</div>
           </button>`).join("");
         updateServiceCards();
       }
