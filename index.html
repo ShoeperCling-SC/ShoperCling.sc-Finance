@@ -212,13 +212,13 @@
               <label class="block text-xs font-semibold text-slate-500 mb-1">Estimasi Selesai <span class="text-slate-300 font-normal">(opsional)</span></label>
               <input id="estimasiSelesai" type="date"
                 class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none" />
-              <p class="text-[11px] text-slate-400 mt-1">Atur perkiraan tanggal dan jam sepatu siap diambil.</p>
+              <p class="text-[11px] text-slate-400 mt-1">Terisi otomatis dari lama pengerjaan layanan (paling lama bila ada beberapa item). Bisa diubah manual.</p>
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Tanggal Mulai Cuci <span class="text-slate-300 font-normal">(opsional)</span></label>
               <input id="tanggalMulaiCuci" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none" />
-              <p class="text-[11px] text-slate-400 mt-1">Pada tanggal ini status otomatis pindah dari Antri ke Cleaning. Kosongkan jika diatur manual.</p>
+              <p class="text-[11px] text-slate-400 mt-1">Terisi otomatis besok. Pada tanggal ini status pindah sendiri dari Antri ke Cleaning. Bisa diubah manual.</p>
             </div>
 
             <div>
@@ -627,6 +627,7 @@
           <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Nama item / layanan</label><input id="layananNama" type="text" maxlength="60" required placeholder="Contoh: Sepatu Boots / Tas / Sandal" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-sky-300" /></div>
           <div><label class="block text-xs font-semibold text-slate-600 mb-1">Harga ke pelanggan (Rp)</label><input id="layananTarif" type="number" min="0" step="500" required placeholder="Contoh: 35000" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" /></div>
           <div><label class="block text-xs font-semibold text-slate-600 mb-1">Fee karyawan (Rp)</label><input id="layananFee" type="number" min="0" step="500" required value="0" placeholder="Contoh: 10000" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" /></div>
+          <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Lama pengerjaan (hari) — dipakai untuk estimasi selesai otomatis</label><input id="layananDurasi" type="number" min="1" max="30" step="1" value="3" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" /></div>
           <div class="sm:col-span-2 flex gap-2"><button id="layananSaveBtn" type="submit" class="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm">➕ Tambah Item</button><button type="button" onclick="resetLayananForm()" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-semibold text-sm">Reset</button></div>
         </form>
         <div class="flex items-center justify-between mb-2"><h4 class="font-bold text-slate-700">Daftar layanan</h4><span id="layananCount" class="text-xs text-slate-400"></span></div>
@@ -790,12 +791,31 @@
       { nama: "Deep Clean Super",  tarif: 50000, fee: 20000 },
     ];
     const PRIORITY_FEE = 10000; // tambahan ke konsumen per sepatu
+    // Lama pengerjaan default (hari) per layanan; bisa diubah owner di Kelola Item.
+    const DURASI_DEFAULT = { "Fast Clean":1, "Kids Medium":2, "Promo Khusus":3, "Kids Hard":3, "Deep Clean Medium":3, "Heels etc":3, "Deep Clean Hard":4, "Leather Care":4, "Whitening":5, "Unyellowing":5, "Deep Clean Super":5 };
+    const getDurasi = (svc) => Number(svc?.durasi) || DURASI_DEFAULT[svc?.nama] || 3;
+    const tglLokal = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    function isiEstimasiOtomatis() {
+      const est = el("estimasiSelesai"), mc = el("tanggalMulaiCuci");
+      if (est && !(est.dataset.manual === "1" && est.value)) { // belum diatur manual oleh kasir
+        delete est.dataset.manual;
+        const svcs = cartItems.map(x => x.svc); svcs.push(LAYANAN[parseInt(el("jasa").value) || 0]);
+        const hari = Math.max(...svcs.filter(Boolean).map(getDurasi));
+        const d = new Date(); d.setDate(d.getDate() + hari);
+        est.value = tglLokal(d);
+      }
+      if (mc && !(mc.dataset.manual === "1" && mc.value)) { // default: besok
+        delete mc.dataset.manual;
+        const b = new Date(); b.setDate(b.getDate() + 1);
+        mc.value = tglLokal(b);
+      }
+    }
     const LAYANAN_STORAGE_KEY = "shoepercling_layanan_v1";
     function muatLayananTersimpan() {
       try {
         const saved = JSON.parse(localStorage.getItem(LAYANAN_STORAGE_KEY) || "null");
         if (Array.isArray(saved) && saved.length && saved.every(x => x && typeof x.nama === "string" && Number.isFinite(Number(x.tarif)) && Number.isFinite(Number(x.fee)))) {
-          LAYANAN = saved.map(x => ({ nama: x.nama, tarif: Number(x.tarif), fee: Number(x.fee), custom: !!x.custom }));
+          LAYANAN = saved.map(x => ({ nama: x.nama, tarif: Number(x.tarif), fee: Number(x.fee), custom: !!x.custom, durasi: Number(x.durasi) || undefined }));
         }
       } catch (e) { console.warn("Daftar layanan tersimpan tidak dapat dibaca", e); }
     }
@@ -898,7 +918,9 @@
       el("logoImg").src = LOGO_DATA_URI;
       muatLayananTersimpan();
       initJasaDropdown();
-      el("jasa").addEventListener("change", () => { updateServiceCards(); previewItemSaatIni(); });
+      el("jasa").addEventListener("change", () => { updateServiceCards(); previewItemSaatIni(); isiEstimasiOtomatis(); });
+      el("estimasiSelesai").addEventListener("input", (e) => { e.target.dataset.manual = "1"; });
+      el("tanggalMulaiCuci").addEventListener("input", (e) => { e.target.dataset.manual = "1"; });
       el("mobileLogo") && (el("mobileLogo").src = LOGO_DATA_URI);
       setDefaultTanggalInvoice();
       previewItemSaatIni();
@@ -973,6 +995,7 @@
       el("layananForm").reset();
       el("layananEditIndex").value = "-1";
       el("layananFee").value = "0";
+      el("layananDurasi").value = "3";
       el("layananSaveBtn").textContent = "➕ Tambah Item";
     }
     function escapeHtml(value) {
@@ -980,7 +1003,7 @@
     }
     function renderLayananManager() {
       el("layananCount").textContent = LAYANAN.length + " item";
-      el("layananTable").innerHTML = LAYANAN.map((l, i) => `<tr class="border-t border-slate-100"><td class="p-3 font-semibold text-slate-700">${escapeHtml(l.nama)}${l.custom ? '<span class="ml-1 text-[10px] text-sky-600">BARU</span>' : ''}</td><td class="p-3 text-right whitespace-nowrap">${rupiah(l.tarif)}</td><td class="p-3 text-right whitespace-nowrap">${rupiah(l.fee)}</td><td class="p-3 text-center"><button type="button" onclick="editLayanan(${i})" class="text-xs font-bold text-sky-700 bg-sky-50 rounded-lg px-3 py-1.5">Edit</button></td></tr>`).join("");
+      el("layananTable").innerHTML = LAYANAN.map((l, i) => `<tr class="border-t border-slate-100"><td class="p-3 font-semibold text-slate-700">${escapeHtml(l.nama)} <span class="text-[10px] text-slate-400">· ${getDurasi(l)} hari</span>${l.custom ? '<span class="ml-1 text-[10px] text-sky-600">BARU</span>' : ''}</td><td class="p-3 text-right whitespace-nowrap">${rupiah(l.tarif)}</td><td class="p-3 text-right whitespace-nowrap">${rupiah(l.fee)}</td><td class="p-3 text-center"><button type="button" onclick="editLayanan(${i})" class="text-xs font-bold text-sky-700 bg-sky-50 rounded-lg px-3 py-1.5">Edit</button></td></tr>`).join("");
     }
     function editLayanan(i) {
       const l = LAYANAN[i]; if (!l) return;
@@ -988,6 +1011,7 @@
       el("layananNama").value = l.nama;
       el("layananTarif").value = String(l.tarif);
       el("layananFee").value = String(l.fee);
+      el("layananDurasi").value = String(getDurasi(l));
       el("layananSaveBtn").textContent = "💾 Simpan Perubahan";
       el("layananNama").focus();
     }
@@ -997,15 +1021,16 @@
       const nama = el("layananNama").value.trim();
       const tarif = Number(el("layananTarif").value);
       const fee = Number(el("layananFee").value);
+      const durasi = Math.max(1, Math.round(Number(el("layananDurasi").value)) || 3);
       const editIndex = Number(el("layananEditIndex").value);
       if (!nama) return alert("Nama item wajib diisi.");
       if (!Number.isFinite(tarif) || tarif < 0 || !Number.isFinite(fee) || fee < 0) return alert("Harga dan fee harus berupa angka 0 atau lebih.");
       const duplikat = LAYANAN.some((x, i) => i !== editIndex && x.nama.toLowerCase() === nama.toLowerCase());
       if (duplikat) return alert("Nama item sudah ada. Silakan gunakan nama lain atau edit item yang sudah ada.");
       if (editIndex >= 0 && LAYANAN[editIndex]) {
-        LAYANAN[editIndex] = { ...LAYANAN[editIndex], nama, tarif, fee };
+        LAYANAN[editIndex] = { ...LAYANAN[editIndex], nama, tarif, fee, durasi };
       } else {
-        LAYANAN.push({ nama, tarif, fee, custom: true });
+        LAYANAN.push({ nama, tarif, fee, durasi, custom: true });
       }
       if (!simpanLayananTersimpan()) return;
       initJasaDropdown();
@@ -1029,11 +1054,13 @@
           </button>`).join("");
         updateServiceCards();
       }
+      try { isiEstimasiOtomatis(); } catch (e) {}
     }
     function pilihLayanan(i) {
       el("jasa").value = String(i);
       updateServiceCards();
       previewItemSaatIni();
+      isiEstimasiOtomatis();
     }
     function updateServiceCards() {
       const idx = parseInt(el("jasa")?.value) || 0;
@@ -1072,6 +1099,7 @@
       el("feeManual").value = "";
       previewItemSaatIni();
       renderCart();
+      isiEstimasiOtomatis();
     }
 
     function hapusCartItem(i) {
