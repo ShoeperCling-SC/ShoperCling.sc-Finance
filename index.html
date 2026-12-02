@@ -216,6 +216,12 @@
             </div>
 
             <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Tanggal Mulai Cuci <span class="text-slate-300 font-normal">(opsional)</span></label>
+              <input id="tanggalMulaiCuci" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none" />
+              <p class="text-[11px] text-slate-400 mt-1">Pada tanggal ini status otomatis pindah dari Antri ke Cleaning. Kosongkan jika diatur manual.</p>
+            </div>
+
+            <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Metode Pembayaran</label>
               <select id="metode" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 outline-none">
                 <option>Cash</option>
@@ -738,6 +744,7 @@
           <div><label class="block text-xs font-semibold text-slate-500 mb-1">No. Invoice</label><input id="editInvoice" type="text" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" /></div>
         </div>
         <div><label class="block text-xs font-semibold text-slate-500 mb-1">Estimasi Selesai <span class="text-slate-300 font-normal">(opsional)</span></label><input id="editEstimasiSelesai" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" /><p class="text-[11px] text-slate-400 mt-1">Tanggal perkiraan sepatu siap diambil.</p></div>
+        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Tanggal Mulai Cuci <span class="text-slate-300 font-normal">(otomatis Antri → Cleaning)</span></label><input id="editMulaiCuci" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" /></div>
         <div><label class="block text-xs font-semibold text-slate-500 mb-1">Jenis Jasa</label><select id="editJasa" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"></select></div>
         <div class="grid grid-cols-2 gap-3">
           <div><label class="block text-xs font-semibold text-slate-500 mb-1">Jumlah Sepatu</label><input id="editQty" type="number" min="1" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" /></div>
@@ -1206,6 +1213,7 @@
         track_token: trackToken,
         tanggal_transaksi: tanggalManual,
         estimasi_selesai: estimasiSelesai,
+        tanggal_mulai_cuci: el("tanggalMulaiCuci").value || null,
         diskon: Math.max(0, it.subtotal - it.total_bayar),
         created_at: createdAt,
       }));
@@ -1896,6 +1904,7 @@
         ["Karyawan", t.nama_karyawan || "Belum ditugaskan"],
         ["Lapak", t.lapak || "-"],
         ["Tanggal masuk", tanggalTampil(t)],
+        ["Mulai cuci", t.tanggal_mulai_cuci ? new Date(t.tanggal_mulai_cuci + "T12:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-"],
         ["Estimasi selesai", formatEstimasi(t.estimasi_selesai)],
         ["Pembayaran", sudahLunas(t) ? "✅ Lunas · " + rupiah(t.total_bayar) : "⏳ Belum bayar · " + rupiah(t.total_bayar)]
       ].map(r => `<div class="flex justify-between gap-3 text-sm"><span class="text-slate-400">${r[0]}</span><span class="font-semibold text-slate-700 text-right">${r[1]}</span></div>`).join("");
@@ -2164,6 +2173,7 @@
       el("editTanggal").value = (t.tanggal_transaksi || t.created_at || "").slice(0,10);
       el("editInvoice").value = t.no_invoice || "";
       el("editEstimasiSelesai").value = toLocalDate(t.estimasi_selesai);
+      el("editMulaiCuci").value = toLocalDate(t.tanggal_mulai_cuci);
       el("editJasa").innerHTML = LAYANAN.map((l,i) => `<option value="${i}">${l.nama} — ${rupiah(l.tarif)}</option>`).join("");
       const idx = Math.max(0, LAYANAN.findIndex(l => l.nama === t.jenis_jasa));
       el("editJasa").value = String(idx);
@@ -2200,6 +2210,7 @@
         nama_customer: el("editCustomer").value.trim(), nohp: el("editNohp").value.trim(),
         no_invoice: el("editInvoice").value.trim(), tanggal_transaksi: tanggal,
         estimasi_selesai: estimasiKeISO(el("editEstimasiSelesai").value),
+        tanggal_mulai_cuci: el("editMulaiCuci").value || null,
         created_at: new Date(tanggal + "T" + new Date().toTimeString().slice(0,8)).toISOString()
       };
       const btn = el("editTrxSaveBtn"); btn.disabled = true; btn.textContent = "Menyimpan...";
