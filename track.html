@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lacak Sepatu — ShoeperCling.sc</title>
+<script src="https://cdn.tailwindcss.com"></script></head>
+<body class="bg-sky-50 min-h-screen text-slate-800">
+<main class="max-w-md mx-auto p-4 space-y-4">
+<header class="text-center pt-4"><h1 class="text-xl font-extrabold">ShoeperCling<span class="text-sky-500">.sc</span></h1><p class="text-xs text-slate-400">Lacak progres sepatu kamu</p></header>
+<div id="out" class="space-y-4"><p class="text-center text-slate-400 text-sm">Memuat...</p></div>
+</main>
+<script>
+const SB_URL = "https://ugwptoifkyducsetttjd.supabase.co", SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVnd3B0b2lma3lkdWNzZXR0dGpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NzIyODQsImV4cCI6MjEwMjA0ODI4NH0.rY6gbn4guOF4xyw6c-zxu4IVLGCLk2DMPrMx9osukWY";
+const STAGES = [["Antri","📥","Menunggu dikerjakan"],["Cleaning","🧼","Sedang dicuci"],["QC","🛡️","Pengecekan kualitas"],["Selesai","✅","Siap diambil"],["Diambil","🤝","Sudah diambil"]];
+const LEGACY = ["Proses","Pre-Cleaning","Drying","Finishing"];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const out = document.getElementById("out");
+const img = p => SB_URL + "/storage/v1/object/public/sepatu-foto/" + p;
+(async () => {
+  try {
+    const t = new URLSearchParams(location.search).get("t");
+    if (!t) throw 0;
+    const r = await fetch(SB_URL + "/rest/v1/rpc/track_order", { method:"POST", headers:{ apikey:SB_KEY, Authorization:"Bearer "+SB_KEY, "Content-Type":"application/json" }, body: JSON.stringify({ t }) });
+    const d = await r.json();
+    if (!r.ok || !d) throw 0;
+    render(d);
+  } catch { out.innerHTML = '<p class="text-center text-slate-500 text-sm py-10">Link tidak valid atau pesanan tidak ditemukan.</p>'; }
+})();
+function render(d) {
+  const est = d.estimasi_selesai ? new Date(d.estimasi_selesai).toLocaleDateString("id-ID", { day:"numeric", month:"long", year:"numeric" }) : "-";
+  const items = d.items.map(it => {
+    const s = LEGACY.includes(it.status) ? "Cleaning" : it.status, cur = Math.max(0, STAGES.findIndex(x => x[0] === s));
+    const bar = STAGES.map((x, i) => `<div class="flex-1 h-1.5 rounded-full ${i <= cur ? "bg-sky-500" : "bg-slate-200"}"></div>`).join("");
+    return `<div class="bg-white rounded-2xl p-4 border border-slate-100"><div class="flex justify-between gap-2"><b class="text-sm">${esc(it.jenis_jasa)}</b><span class="text-xs text-slate-400">${esc(it.jumlah_sepatu)} pasang</span></div><div class="flex gap-1 my-3">${bar}</div><p class="text-sm font-bold text-sky-700">${STAGES[cur][1]} ${STAGES[cur][0]}</p><p class="text-xs text-slate-400">${STAGES[cur][2]}</p></div>`;
+  }).join("");
+  const galeri = (tahap, judul) => {
+    const f = d.foto.filter(x => x.tahap === tahap);
+    return f.length ? `<div><p class="text-xs font-bold text-slate-500 mb-2">${judul}</p><div class="grid grid-cols-3 gap-2">${f.map(x => `<a href="${img(x.path)}" target="_blank"><img src="${img(x.path)}" loading="lazy" class="aspect-square w-full object-cover rounded-xl border border-slate-200"></a>`).join("")}</div></div>` : "";
+  };
+  out.innerHTML = `<div class="bg-white rounded-2xl p-4 border border-slate-100"><p class="text-[11px] font-bold text-sky-600">${esc(d.no_invoice || "")}</p><p class="font-bold">${esc(d.nama_customer || "Customer")}</p><p class="text-xs text-slate-400 mt-1">Estimasi selesai: ${est}</p></div>${items}${galeri("masuk","📸 Kondisi saat diterima")}${galeri("selesai","✨ Hasil setelah dicuci")}`;
+}
+</script></body></html>
